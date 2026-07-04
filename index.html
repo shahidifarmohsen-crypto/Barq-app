@@ -323,8 +323,9 @@
       { src: icon512, sizes: "512x512", type: "image/png", purpose: "any maskable" }
     ]
   };
-  var blob = new Blob([JSON.stringify(manifest)], {type: "application/manifest+json"});
-  document.getElementById("manifestLink").setAttribute("href", URL.createObjectURL(blob));
+  var manifestJson = JSON.stringify(manifest);
+  var manifestB64 = btoa(unescape(encodeURIComponent(manifestJson)));
+  document.getElementById("manifestLink").setAttribute("href", "data:application/manifest+json;base64," + manifestB64);
   document.getElementById("faviconLink").setAttribute("href", icon192);
   document.getElementById("touchIconLink").setAttribute("href", icon192);
 })();
