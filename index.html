@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>برق ساختمان از صفر تا صد</title>
+<meta name="description" content="آموزش کامل برق ساختمان به صورت فصل‌به‌فصل با متن و تصویر">
+<meta name="theme-color" content="#0d1319">
+<link id="manifestLink" rel="manifest">
+<link id="faviconLink" rel="icon">
+<link id="touchIconLink" rel="apple-touch-icon">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-deep:#0d1319;
+    --bg-panel:#141d25;
+    --bg-card:#1b2731;
+    --bg-card-hi:#22303c;
+    --line:#2a3944;
+    --text-hi:#eef3f6;
+    --text-mid:#aab8c2;
+    --text-dim:#6f7f8a;
+    --copper:#e2983f;
+    --copper-dim:#8a6535;
+    --phase:#e2483d;
+    --neutral:#3f8fd9;
+    --earth-a:#c9d94a;
+    --earth-b:#3fae5c;
+    --safe-radius:18px;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;height:100%;}
+  body{
+    background:var(--bg-deep);
+    color:var(--text-hi);
+    font-family:'Vazirmatn',sans-serif;
+    overscroll-behavior:none;
+    -webkit-font-smoothing:antialiased;
+  }
+  #app{
+    max-width:480px;
+    margin:0 auto;
+    min-height:100vh;
+    background:
+      radial-gradient(1200px 500px at 50% -10%, #182530 0%, var(--bg-deep) 60%);
+    position:relative;
+    overflow:hidden;
+    display:flex;
+    flex-direction:column;
+  }
+
+  /* ===== blueprint grid backdrop ===== */
+  .grid-bg{
+    position:absolute; inset:0;
+    background-image:
+      linear-gradient(var(--line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size:26px 26px;
+    opacity:0.12;
+    pointer-events:none;
+  }
+
+  /* ===== HOME HEADER ===== */
+  .home-header{
+    padding:34px 22px 18px;
+    position:relative;
+    z-index:2;
+  }
+  .brand-mono{
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;
+    letter-spacing:3px;
+    color:var(--copper);
+    font-weight:700;
+  }
+  .home-title{
+    font-size:28px;
+    font-weight:800;
+    line-height:1.35;
+    margin:10px 0 6px;
+  }
+  .home-sub{
+    color:var(--text-mid);
+    font-size:14px;
+    line-height:1.9;
+  }
+
+  .main-breaker-strip{
+    display:flex; align-items:center; gap:10px;
+    margin-top:20px;
+    padding:12px 14px;
+    background:var(--bg-panel);
+    border:1px solid var(--line);
+    border-radius:14px;
+  }
+  .lamp{
+    width:10px;height:10px;border-radius:50%;
+    background:var(--earth-b);
+    box-shadow:0 0 10px var(--earth-b);
+    flex-shrink:0;
+  }
+  .main-breaker-strip .txt{
+    font-size:12.5px; color:var(--text-mid);
+  }
+  .main-breaker-strip .pct{
+    margin-inline-start:auto;
+    font-family:'JetBrains Mono',monospace;
+    color:var(--copper);
+    font-size:13px;
+    font-weight:700;
+  }
+
+  /* ===== PANEL LIST (chapters as breakers) ===== */
+  .panel{
+    position:relative; z-index:2;
+    flex:1;
+    padding:10px 16px 100px;
+    overflow-y:auto;
+  }
+  .breaker-row{
+    display:flex;
+    align-items:center;
+    gap:14px;
+    background:linear-gradient(180deg, var(--bg-card), var(--bg-panel));
+    border:1px solid var(--line);
+    border-radius:16px;
+    padding:14px 16px;
+    margin-bottom:10px;
+    cursor:pointer;
+    position:relative;
+    overflow:hidden;
+    transition:transform .15s ease, border-color .15s ease;
+  }
+  .breaker-row:active{ transform:scale(0.98); }
+  .breaker-row.done{ border-color:var(--copper-dim); }
+  .breaker-row::before{
+    content:"";
+    position:absolute; inset-inline-start:0; top:0; bottom:0;
+    width:4px;
+    background:var(--accentline, var(--line));
+  }
+  .b-num{
+    font-family:'JetBrains Mono',monospace;
+    font-size:12px;
+    color:var(--text-dim);
+    width:26px;
+    flex-shrink:0;
+    text-align:center;
+  }
+  .switch{
+    width:34px; height:20px;
+    border-radius:20px;
+    background:#0f171d;
+    border:1px solid var(--line);
+    position:relative;
+    flex-shrink:0;
+  }
+  .switch .knob{
+    position:absolute; top:2px; inset-inline-start:2px;
+    width:14px; height:14px; border-radius:50%;
+    background:var(--text-dim);
+    transition:.2s;
+  }
+  .breaker-row.done .switch{ background:#1c3324; border-color:var(--earth-b); }
+  .breaker-row.done .switch .knob{
+    inset-inline-start:calc(100% - 16px);
+    background:var(--earth-b);
+    box-shadow:0 0 6px var(--earth-b);
+  }
+  .b-body{ flex:1; min-width:0; }
+  .b-title{ font-size:14.5px; font-weight:700; margin-bottom:2px; }
+  .b-desc{ font-size:11.5px; color:var(--text-dim); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .b-arrow{ color:var(--text-dim); font-size:18px; flex-shrink:0; }
+
+  /* ===== CHAPTER DETAIL VIEW ===== */
+  .chapter-view{
+    position:fixed; inset:0;
+    max-width:480px; margin:0 auto;
+    background:var(--bg-deep);
+    transform:translateX(100%);
+    transition:transform .32s cubic-bezier(.22,.9,.3,1);
+    z-index:50;
+    display:flex; flex-direction:column;
+  }
+  .chapter-view.open{ transform:translateX(0); }
+  .ch-top{
+    display:flex; align-items:center; gap:12px;
+    padding:18px 16px 14px;
+    border-bottom:1px solid var(--line);
+    background:var(--bg-panel);
+    position:sticky; top:0; z-index:5;
+  }
+  .back-btn{
+    width:36px;height:36px;border-radius:10px;
+    background:var(--bg-card); border:1px solid var(--line);
+    display:flex; align-items:center; justify-content:center;
+    color:var(--text-hi); font-size:16px; flex-shrink:0;
+  }
+  .ch-top .ttl{ font-size:15px; font-weight:700; flex:1; }
+  .ch-top .ttl small{ display:block; font-size:10.5px; color:var(--copper); font-family:'JetBrains Mono',monospace; letter-spacing:1px; margin-bottom:2px; font-weight:700;}
+
+  .ch-scroll{ flex:1; overflow-y:auto; padding:18px 18px 60px; }
+
+  .sec{ margin-bottom:26px; }
+  .sec-h{
+    display:flex; align-items:center; gap:10px;
+    margin-bottom:10px;
+  }
+  .sec-h .tag{
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px; color:var(--copper); font-weight:700;
+    background:rgba(226,152,63,0.12);
+    border:1px solid var(--copper-dim);
+    padding:3px 8px; border-radius:6px;
+    flex-shrink:0;
+  }
+  .sec-h h3{ font-size:15.5px; font-weight:700; margin:0; line-height:1.5; }
+  .sec p{ font-size:13.8px; line-height:2.05; color:var(--text-mid); margin:0 0 10px; }
+  .sec ul{ margin:0 0 10px; padding-inline-start:20px; }
+  .sec li{ font-size:13.5px; line-height:1.95; color:var(--text-mid); margin-bottom:7px; }
+  .sec li b, .sec p b{ color:var(--text-hi); font-weight:700; }
+  .sec ol{ margin:0 0 10px; padding-inline-start:20px; }
+  .sec ol li{ margin-bottom:9px; }
+
+  .wire-key{
+    display:flex; gap:14px; flex-wrap:wrap;
+    background:var(--bg-panel); border:1px solid var(--line);
+    border-radius:12px; padding:10px 14px; margin:10px 0 16px;
+  }
+  .wire-key span{ display:flex; align-items:center; gap:6px; font-size:12px; color:var(--text-mid); font-family:'JetBrains Mono',monospace;}
+  .dot{ width:10px;height:10px;border-radius:50%; flex-shrink:0; }
+
+  .imgph{
+    width:100%;
+    border-radius:14px;
+    border:1.5px dashed var(--line);
+    background:var(--bg-panel);
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:6px;
+    padding:26px 14px;
+    margin:6px 0 16px;
+    color:var(--text-dim);
+    text-align:center;
+  }
+  .imgph .ic{ font-size:26px; }
+  .imgph .lbl{ font-size:11.5px; font-family:'JetBrains Mono',monospace; }
+  .imgph .cap{ font-size:11px; color:var(--text-dim); max-width:280px; }
+
+  .diagram-box{
+    background:var(--bg-panel);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:16px;
+    margin:8px 0 16px;
+    font-family:'JetBrains Mono',monospace;
+    font-size:11.5px;
+    color:var(--copper);
+    line-height:1.9;
+    white-space:pre;
+    overflow-x:auto;
+    direction:ltr;
+    text-align:left;
+  }
+
+  .warn-box{
+    display:flex; gap:10px;
+    background:rgba(226,72,61,0.08);
+    border:1px solid rgba(226,72,61,0.35);
+    border-radius:12px;
+    padding:12px 14px;
+    margin:10px 0 16px;
+  }
+  .warn-box .ic{ color:var(--phase); font-size:17px; flex-shrink:0; }
+  .warn-box p{ margin:0; color:#e7c6c3; font-size:12.8px; line-height:1.9; }
+
+  .nav-btns{
+    display:flex; gap:10px;
+    padding:14px 18px calc(18px + env(safe-area-inset-bottom));
+    border-top:1px solid var(--line);
+    background:var(--bg-panel);
+  }
+  .nav-btns button{
+    flex:1;
+    padding:13px;
+    border-radius:12px;
+    border:1px solid var(--line);
+    background:var(--bg-card);
+    color:var(--text-hi);
+    font-family:'Vazirmatn',sans-serif;
+    font-size:13.5px;
+    font-weight:700;
+    cursor:pointer;
+  }
+  .nav-btns button.primary{
+    background:linear-gradient(180deg,#f0a856,var(--copper));
+    color:#2a1a06;
+    border-color:transparent;
+  }
+  .nav-btns button:disabled{ opacity:0.35; }
+
+  ::-webkit-scrollbar{ width:0; height:0; }
+</style>
+
+<script>
+(function(){
+  var icon192 = "data:image/png;base64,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";
+  var icon512 = "data:image/png;base64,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";
+  var manifest = {
+    name: "برق ساختمان از صفر تا صد",
+    short_name: "برق ساختمان",
+    description: "آموزش کامل برق ساختمان به صورت فصل‌به‌فصل با متن و تصویر",
+    start_url: ".",
+    scope: ".",
+    display: "standalone",
+    background_color: "#0d1319",
+    theme_color: "#0d1319",
+    orientation: "portrait",
+    lang: "fa",
+    dir: "rtl",
+    icons: [
+      { src: icon192, sizes: "192x192", type: "image/png", purpose: "any maskable" },
+      { src: icon512, sizes: "512x512", type: "image/png", purpose: "any maskable" }
+    ]
+  };
+  var blob = new Blob([JSON.stringify(manifest)], {type: "application/manifest+json"});
+  document.getElementById("manifestLink").setAttribute("href", URL.createObjectURL(blob));
+  document.getElementById("faviconLink").setAttribute("href", icon192);
+  document.getElementById("touchIconLink").setAttribute("href", icon192);
+})();
+</script>
+</head>
+<body>
+<div id="app">
+  <div class="grid-bg"></div>
+
+  <div class="home-header">
+    <div class="brand-mono">MODULE 13 · مبحث برق ساختمان</div>
+    <div class="home-title">برق ساختمان<br>از صفر تا صد</div>
+    <div class="home-sub">۱۱ فصل آموزشی، از مفاهیم پایه تا تحویل نهایی. هر فصل را باز کنید و قدم‌به‌قدم پیش بروید.</div>
+    <div class="main-breaker-strip">
+      <div class="lamp"></div>
+      <div class="txt">پیشرفت دوره</div>
+      <div class="pct" id="progressPct">۰٪</div>
+    </div>
+  </div>
+
+  <div class="panel" id="panelList"></div>
+</div>
+
+<div class="chapter-view" id="chapterView">
+  <div class="ch-top">
+    <button class="back-btn" id="backBtn">→</button>
+    <div class="ttl">
+      <small id="chSmall">فصل</small>
+      <span id="chTitle">—</span>
+    </div>
+  </div>
+  <div class="ch-scroll" id="chScroll"></div>
+  <div class="nav-btns">
+    <button id="prevBtn">فصل قبل</button>
+    <button id="nextBtn" class="primary">فصل بعد</button>
+  </div>
+</div>
+
+<script>
+/* ===================== داده فصل‌ها ===================== */
+const IMG = (label, caption) => `
+  <div class="imgph">
+    <div class="ic">🖼️</div>
+    <div class="lbl">${label}</div>
+    <div class="cap">${caption}</div>
+  </div>`;
+
+const WIREKEY = `
+  <div class="wire-key">
+    <span><span class="dot" style="background:var(--phase)"></span> فاز (L)</span>
+    <span><span class="dot" style="background:var(--neutral)"></span> نول (N)</span>
+    <span><span class="dot" style="background:linear-gradient(90deg,var(--earth-a),var(--earth-b))"></span> ارت (E)</span>
+  </div>`;
+
+const chapters = [
+{
+  title:"مفاهیم پایه و ایمنی",
+  desc:"ولتاژ، جریان، توان، فاز/نول/ارت و اصول ایمنی کار با برق",
+  html:`
+    <div class="sec">
+      <div class="sec-h"><span class="tag">۱.۱</span><h3>برق چیست و چه کمیت‌هایی مهم‌اند؟</h3></div>
+      ${IMG('کمیت‌های الکتریکی','عکس مولتی‌متر روی یک پریز برای نشان دادن اندازه‌گیری ولتاژ')}
+      <ul>
+        <li><b>ولتاژ (V):</b> فشار الکتریکی. برق شهر در ایران ۲۲۰ ولت متناوب (AC) با فرکانس ۵۰ هرتز است.</li>
+        <li><b>جریان (A):</b> شدت عبور الکتریسیته از سیم. هرچه مصرف‌کننده پرمصرف‌تر باشد، جریان بیشتری می‌کشد.</li>
+        <li><b>توان (W):</b> مقدار انرژی مصرفی در ثانیه. برای وسایل اهمی (گرمایشی) از رابطه P = V × I محاسبه می‌شود.</li>
+        <li><b>فاز (L):</b> سیم دارای ولتاژ نسبت به زمین (در استاندارد ایران اغلب رنگ قرمز یا مشکی).</li>
+        <li><b>نول (N):</b> سیم برگشت جریان، هم‌ولتاژ زمین (رنگ آبی).</li>
+        <li><b>ارت (E):</b> سیم حفاظتی متصل به زمین (رنگ زرد/سبز).</li>
+      </ul>
+      ${WIREKEY}
+    </div>
+    <div class="sec">
+      <div class="sec-h"><span class="tag">۱.۲</span><h3>اصول ایمنی (حفظ جان و تجهیزات)</h3></div>
+      ${IMG('تجهیزات ایمنی','عکس دستکش عایق، کفش عایق و فازمتر روی میز کار')}
+      <ol>
+        <li><b>قطع کامل برق:</b> قبل از هر کاری فیوز اصلی کنتور را قطع کنید.</li>
+        <li><b>تست عدم وجود ولتاژ:</b> با فازمتر یا مولتی‌متر مطمئن شوید برق قطع است.</li>
+        <li><b>دستکش و کفش عایق:</b> همیشه داشته باشید.</li>
+        <li><b>استفاده از ابزار عایق‌دار:</b> پیچ‌گوشتی و سیم‌چین با دسته روکش‌دار.</li>
+        <li><b>انبار مرطوب ممنوع:</b> در محیط‌های خیس هرگز با برق لخت کار نکنید.</li>
+        <li><b>رعایت مبحث ۱۳ مقررات ملی ساختمان:</b> نقشه مصوب و تأییدشده را مبنا قرار دهید.</li>
+        <li><b>خارج نکردن هم‌زمان فیوز صفر و فاز:</b> در تابلوهای قدیمی امکان دارد نول مشترک باشد و خطر برق‌گرفتگی ایجاد کند.</li>
+      </ol>
+      <div class="warn-box"><div class="ic">⚠</div><p>هرگز روی مداری که برق آن قطع نشده کار نکنید، حتی اگر مطمئن هستید که خاموش است — همیشه با فازمتر تست کنید.</p></div>
+    </div>`
+},
+{
+  title:"مراحل طراحی و نقشه‌خوانی",
+  desc:"انواع نقشه، علائم اختصاری و تقسیم‌بندی مدارها",
+  html:`
+    <div class="sec">
+      <div class="sec-h"><span class="tag">۲.۱</span><h3>انواع نقشه‌های برق ساختمان</h3></div>
+      ${IMG('نقشه برق','عکس یک نقشه پلان روشنایی یا پریز روی میز کار')}
+      <ul>
+        <li><b>پلان روشنایی:</b> مسیر لوله‌ها، محل کلیدها و چراغ‌ها.</li>
+        <li><b>پلان پریزها:</b> جای پریزهای برق، تلفن و آنتن.</li>
+        <li><b>نقشه تابلو برق:</b> آرایش فیوزها، کلیدهای محافظ جان (RCD) و تقسیم‌بندی مدارها.</li>
+        <li><b>نقشه رایزر دیاگرام:</b> مسیر عمودی کابل‌ها بین طبقات از کنتور تا واحدها.</li>
+      </ul>
+    </div>
+    <div class="sec">
+      <div class="sec-h"><span class="tag">۲.۲</span><h3>علائم اختصاری رایج</h3></div>
+      <ul>
+        <li><b>S یا K:</b> کلید یک‌پل</li>
+        <li><b>S3:</b> کلید تبدیل (دو طرفه)</li>
+        <li><b>S4:</b> کلید صلیبی (سه طرفه)</li>
+        <li><b>O:</b> پریز برق</li>
+        <li><b>O/TV:</b> پریز آنتن</li>
+        <li><b>☐:</b> جعبه تقسیم</li>
+        <li><b>L:</b> لامپ، چراغ</li>
+        <li><b>E:</b> سیم ارت</li>
+      </ul>
+    </div>
+    <div class="sec">
+      <div class="sec-h"><span class="tag">۲.۳</span><h3>طراحی مدارها – اصول تقسیم‌بندی</h3></div>
+      <p>برای یک واحد مسکونی متوسط (مثلاً ۱۰۰ متری) حداقل باید این مدارها مستقل باشند:</p>
+      <ol>
+        <li>مدار روشنایی (سیم ۱.۵ میلی‌متر مربع، فیوز ۱۰ آمپر)</li>
+        <li>مدار پریزهای عمومی (سیم ۲.۵ میلی‌متر مربع، فیوز ۱۶ آمپر)</li>
+        <li>مدار پریز آشپزخانه (سیم ۲.۵ یا ۴، فیوز ۲۰ آمپر، ممکن است چند مدار)</li>
+        <li>مدار لباسشویی/ظرفشویی (سیم ۲.۵، فیوز ۱۶ آمپر مستقل)</li>
+        <li>مدار کولر آبی/اسپلیت (سیم ۲.۵ یا ۴، فیوز ۲۰ آمپر)</li>
+        <li>مدار پریز حمام (باید به RCD با جریان نشتی ۳۰mA متصل شود)</li>
+        <li>مدار پمپ یا موتورخانه (سیم ۲.۵ یا ۴، فیوز مناسب)</li>
+      </ol>
+      <div class="warn-box"><div class="ic">⚠</div><p>هر مدار باید سیم ارت مجزا داشته باشد و در تابلو برق کاملاً قابل تفکیک باشد.</p></div>
+    </div>`
+},
+{
+  title:"ابزار و تجهیزات مورد نیاز",
+  desc:"ابزار دستی و تجهیزات اصلی سیم‌کشی",
+  html:`
+    <div class="sec">
+      <div class="sec-h"><span class="tag">۳.۱</span><h3>ابزار دستی</h3></div>
+      ${IMG('جعبه ابزار برقکاری','عکس مجموعه ابزار: فازمتر، سیم‌چین، پیچ‌گوشتی عایق‌دار')}
+      <ul>
+        <li>فازمتر، مولتی‌متر دیجیتال</li>
+        <li>سیم‌چین، سیم‌لخت‌کن، دم‌باریک</li>
+        <li>پیچ‌گوشتی دو سو و چهار سو (عایق‌دار)</li>
+        <li>کاتر، اره، چکش</li>
+        <li>تراز، متر، مداد</li>
+        <li>فرز یا شیارزن برای دیوار (در صورت توکار بودن لوله‌ها)</li>
+      </ul>
+    </div>
+    <div class="sec">
+      <div class="sec-h"><span class="tag">۳.۲</span><h3>تجهیزات اصلی</h3></div>
+      ${IMG('تجهیزات برق','عکس لوله پلیکا، قوطی کلید و پریز، فیوز مینیاتوری روی میز')}
+      <ul>
+        <li>لوله‌های برق PVC (پلیکا) سایز ۱۳.۵، ۱۶، ۲۱ به همراه زانو و بوشن</li>
+        <li>جعبه تقسیم (قوطی) در عمق‌های مناسب</li>
+        <li>کلید و پریز (مدل امروزی یا قدیمی)</li>
+        <li>سیم مفتولی تک‌رشته یا افشان با سطح مقطع ۱.۵، ۲.۵، ۴، ۶</li>
+        <li>ترمینال‌های فنری یا پیچی (واگو)</li>
+        <li>نوار چسب برق</li>
+        <li>تابلو برق، فیوز مینیاتوری (MCB)، کلید محافظ جان (RCD/RCCB)، ریل استاندارد</li>
+        <li>سیم‌چین حلقه‌ای برای اتصال به ترمینال</li>
+      </ul>
+    </div>`
+},
+{
+  title:"لوله‌گذاری و سیم‌کشی توکار",
+  desc:"مسیرهای استاندارد، مراحل اجرا و نکات مهم",
+  html:`
+    <div class="sec">
+      <div class="sec-h"><span class="tag">۴.۱</span><h3>مسیرهای استاندارد</h3></div>
+      ${IMG('مسیر لوله در دیوار','عکس شیار دیوار با لوله پلیکا نصب‌شده')}
+      <ul>
+        <li>لوله‌های برق باید فقط به‌صورت افقی یا عمودی حرکت کنند، هیچ‌وقت مورب.</li>
+        <li>مسیرهای افقی زیر سقف کاذب یا ۳۰ سانتی‌متر زیر سقف اصلی.</li>
+        <li>مسیرهای عمودی برای کلیدها و پریزها دقیقاً در راستای محل نصب.</li>
+        <li>از رد کردن لوله برق داخل ستون‌ها خودداری کنید مگر در طراحی پیش‌بینی شده باشد.</li>
+        <li>فاصله از لوله‌های آب و گاز حداقل ۱۵ سانتی‌متر.</li>
+      </ul>
+    </div>
+    <div class="sec">
+      <div class="sec-h"><span class="tag">۴.۲</span><h3>مراحل اجرا</h3></div>
+      <ol>
+        <li>شیارزنی با شیارزن و جاروبرقی صنعتی.</li>
+        <li>نصب قوطی‌ها با گچ یا ملات سریع، تنظیم تراز و هم‌سطح با گچ‌کاری نهایی.</li>
+        <li>خواباندن لوله در شیار و مهار آن با میخ و سیم گالوانیزه.</li>
+        <li>فنرگذاری قبل از پوشاندن شیار (فنر سیم‌کشی داخل لوله بگذارید).</li>
+        <li>پوشش شیار با گچ یا ملات.</li>
+        <li>سیم‌کشی از قوطی به قوطی دیگر از طریق فنر؛ حداقل ۱۵ سانتی‌متر سیم اضافه در هر قوطی.</li>
+        <li>رنگ‌بندی اجباری: فاز ← مشکی/قرمز، نول ← آبی، ارت ← زرد-سبز. هرگز تغییر رنگ ندهید.</li>
+        <li>نوارپیچی سر لوله‌ها در قوطی‌های غیرمسدود تا زمان نصب تجهیزات نهایی.</li>
+      </ol>
+      ${WIREKEY}
+    </div>
+    <div class="sec">
+      <div class="sec-h"><span class="tag">۴.۳</span><h3>نکات لوله‌گذاری</h3></div>
+      <ul>
+        <li>زاویه‌های تند کمتر از ۹۰ درجه استفاده نکنید (از فنر برای خم لوله استفاده کنید).</li>
+        <li>از زانوهای پلیکا در مسیرهای مخفی استفاده نکنید؛ فقط لوله خم گرم.</li>
+        <li>لوله‌های برق را با لوله‌های آب اشتباه نگیرید (رنگ‌ها متفاوت‌اند).</li>
+        <li>هرگز سیم‌ها را بدون لوله داخل دیوار قرار ندهید.</li>
+      </ul>
+    </div>`
+},
+{
+  title:"جعبه‌های تقسیم و قوطی‌ها",
+  desc:"انواع قوطی و روش صحیح اتصال سیم‌ها",
+  html:`
+    <div class="sec">
+      <div class="sec-h"><span class="tag">۵</span><h3>قوطی‌ها و جعبه تقسیم</h3></div>
+      ${IMG('قوطی و ترمینال واگو','عکس داخل یک جعبه تقسیم با ترمینال‌های فنری واگو')}
+      <ul>
+        <li><b>قوطی کلید و پریز توکار:</b> عمق استاندارد ۴۰ تا ۵۰ میلی‌متر؛ نوع فلزی برای پارتیشن، نوع پلاستیکی برای دیوار.</li>
+        <li><b>جعبه تقسیم سقفی (کف‌سقفی):</b> محل اتصال انشعابات روشنایی؛ از جعبه‌های عمیق (حداقل ۴۰ میلی‌متر) استفاده کنید و درِ آن قابل دسترسی باشد.</li>
+        <li>تمام انشعابات حتماً در جعبه تقسیم انجام شود؛ داخل لوله سیم‌ها را بدون جعبه به هم وصل نکنید.</li>
+        <li>برای اتصال سیم‌ها از ترمینال واگو (فنری) استفاده کنید. چسب‌کاری ساده یا نوارپیچی به‌تنهایی ممنوع است مگر برای موارد موقت. بهترین روش: واگو + نوار چسب برق برای اطمینان بیشتر.</li>
+      </ul>
+    </div>`
+},
+{
+  title:"سیم‌کشی کلید و پریزها",
+  desc:"مدار یک‌پل، تبدیل، صلیبی و اتصال پریز",
+  html:`
+    <div class="sec">
+      <div class="sec-h"><span class="tag">۶.۱</span><h3>مدار یک‌پل (قطع و وصل معمولی)</h3></div>
+      ${IMG('مدار کلید یک‌پل','عکس یا نمای کلید تک‌پل نصب‌شده روی دیوار')}
+      <ul>
+        <li>فاز از تابلو به ورودی کلید.</li>
+        <li>خروجی کلید (برگشت فاز) به یک سر لامپ.</li>
+        <li>نول مستقیماً از جعبه تقسیم به سر دیگر لامپ.</li>
+        <li>ارت فقط برای بدنه چراغ‌های فلزی (در صورت نیاز).</li>
+      </ul>
+    </div>
+    <div class="sec">
+      <div class="sec-h"><span class="tag">۶.۲</span><h3>کلید تبدیل (دو راه)</h3></div>
+      <div class="diagram-box">COM ──▶ [کلید ۱] ──▶ L1 ─────▶ [کلید ۲] ──▶ COM ──▶ لامپ
+                       └──▶ L2 ─────▶
+نول ───────────────────────────────────▶ لامپ</div>
+      <ul>
+        <li>از دو نقطه می‌خواهیم یک لامپ را کنترل کنیم.</li>
+        <li>فاز وارد کلید اول (COM) می‌شود، از دو مسیر L1 و L2 به کلید دوم می‌رود، خروجی COM کلید دوم به لامپ وصل می‌شود.</li>
+        <li>نول مستقیم به لامپ می‌رود.</li>
+      </ul>
+    </div>
+    <div class="sec">
+      <div class="sec-h"><span class="tag">۶.۳</span><h3>کلید صلیبی (سه راه و بیشتر)</h3></div>
+      <p>بین دو کلید تبدیل، یک یا چند کلید صلیبی قرار می‌گیرد تا از سه نقطه یا بیشتر قابل کنترل باشد.</p>
+    </div>
+    <div class="sec">
+      <div class="sec-h"><span class="tag">۶.۴</span><h3>پریز برق</h3></div>
+      ${IMG('اتصال پریز برق','عکس پشت یک پریز باز شده با سیم فاز، نول و ارت متصل')}
+      <ul>
+        <li>فاز به ترمینال L (راست، کوتاه‌تر در برخی پریزهای ایرانی)</li>
+        <li>نول به ترمینال N (چپ، بلندتر)</li>
+        <li>ارت به ترمینال وسط با علامت ⏚ (زرد/سبز)</li>
+        <li>پریزهای آشپزخانه و حمام حتماً ارت داشته باشند و روی مدار RCD باشند.</li>
+        <li>ارتفاع استاندارد پریز: ۳۰ تا ۴۰ سانتی‌متر از کف تمام‌شده؛ کلیدها ۱۱۰ تا ۱۲۰ سانتی‌متر.</li>
+        <li>در آشپزخانه، پریز بالای کانتر بین ۱۰۵ تا ۱۱۵ سانتی‌متر ارتفاع می‌گیرد.</li>
+      </ul>
+    </div>`
+},
+{
+  title:"تابلو برق واحد مسکونی",
+  desc:"اجزای تابلو، چیدمان پیشنهادی و نصب",
+  html:`
+    <div class="sec">
+      <div class="sec-h"><span class="tag">۷.۱</span><h3>اجزای اصلی تابلو</h3></div>
+      ${IMG('تابلو برق باز شده','عکس داخل یک تابلو برق مسکونی با فیوزهای مینیاتوری و RCD')}
+      <ul>
+        <li><b>کنتور برق:</b> متعلق به شرکت توزیع؛ خروجی آن فاز و نول اصلی است.</li>
+        <li><b>فیوز اصلی (کلید مینیاتوری دو پل):</b> معمولاً ۲۵ یا ۳۲ آمپر برای هر واحد.</li>
+        <li><b>کلید محافظ جان (RCD):</b> حتماً بعد از فیوز اصلی نصب شود؛ جریان نشتی نامی ۳۰mA. دکمه تست را ماهانه فشار دهید.</li>
+        <li><b>فیوزهای مینیاتوری (MCB) هر مدار:</b> بسته به سطح مقطع سیم و مصرف مدار انتخاب می‌شوند.</li>
+      </ul>
+    </div>
+    <div class="sec">
+      <div class="sec-h"><span class="tag">۷.۲</span><h3>چیدمان پیشنهادی یک واحد معمولی</h3></div>
+      <div class="diagram-box">فیوز اصلی 25A دو پل
+   │
+محافظ جان 25A / 30mA
+   │
+   ├── روشنایی        10A  (سیم 1.5)
+   ├── پریز اتاق‌ها     16A  (سیم 2.5)
+   ├── پریز آشپزخانه   20A  (سیم 4)
+   ├── لباسشویی/ظرفشویی 16A (سیم 2.5)
+   ├── کولر            20A  (سیم 2.5/4)
+   └── پریز حمام       16A  (سیم 2.5) — الزاماً زیر RCD</div>
+      <p>اگر به هر دلیلی دو RCD دارید (مثلاً یکی برای پریزها و یکی برای روشنایی)، باز هم بهتر است.</p>
+    </div>
+    <div class="sec">
+      <div class="sec-h"><span class="tag">۷.۳</span><h3>نصب تابلو</h3></div>
+      <ul>
+        <li>ارتفاع مرکز تابلو از کف: ۱۶۰ تا ۱۸۰ سانتی‌متر.</li>
+        <li>کابل‌های داخل هر ردیف را با بست مرتب کنید.</li>
+        <li>سیم‌های فاز و نول را روی شینه مسی با پیچ ببندید.</li>
+        <li>سیم‌های ارت به شینه ارت جداگانه متصل شوند.</li>
+        <li>هر فیوز را برچسب بزنید تا مشخص باشد چه مداری را تغذیه می‌کند.</li>
+      </ul>
+    </div>`
+},
+{
+  title:"سیستم ارتینگ و هم‌بندی",
+  desc:"چاه ارت و هم‌بندی اضافی در حمام و آشپزخانه",
+  html:`
+    <div class="sec">
+      <div class="sec-h"><span class="tag">۸.۱</span><h3>چاه ارت</h3></div>
+      ${IMG('چاه ارت','عکس میله ارت و سیم زرد-سبز متصل به شینه ارت')}
+      <ul>
+        <li>یک چاه ارت استاندارد مقاومتی زیر ۲ اهم دارد (برای ساختمان‌های مسکونی تا ۵ اهم هم قابل قبول است).</li>
+        <li>سیم ارت اصلی از چاه ارت به شینه اصلی ارت در تابلو می‌آید.</li>
+        <li>تمام پریزها، بدنه فلزی لوازم و سازه‌های فلزی حمام باید به این شینه متصل شوند.</li>
+      </ul>
+    </div>
+    <div class="sec">
+      <div class="sec-h"><span class="tag">۸.۲</span><h3>هم‌بندی اضافی (Equipotential Bonding)</h3></div>
+      <p>در حمام و آشپزخانه: لوله‌های فلزی آب گرم و سرد، بدنه وان یا سینی دوش فلزی، رادیاتور حوله‌ای و مانند آن باید با سیم زرد/سبز ۴mm² به هم و سپس به شینه ارت تابلو وصل شوند.</p>
+      <div class="warn-box"><div class="ic">⚠</div><p>این کار از برق‌گرفتگی ناشی از اختلاف پتانسیل بین اجسام فلزی جلوگیری می‌کند.</p></div>
+    </div>`
+},
+{
+  title:"تست و راه‌اندازی",
+  desc:"تست‌های اولیه و عیب‌یابی اشتباهات رایج",
+  html:`
+    <div class="sec">
+      <div class="sec-h"><span class="tag">۹.۱</span><h3>تست‌های اولیه</h3></div>
+      ${IMG('تست با مگر','عکس دستگاه میگر (Insulation Tester) روی یک مدار')}
+      <ol>
+        <li><b>تست تداوم (اهم):</b> مقاومت نول و ارت را اندازه بگیرید (نباید قطعی باشد).</li>
+        <li><b>تست عایقی (مگر):</b> بین فاز-نول، فاز-ارت و نول-ارت با دستگاه میگر و ولتاژ ۵۰۰ ولت؛ مقاومت باید بالای ۱ مگااهم باشد.</li>
+        <li><b>تست RCD:</b> دکمه تست محافظ جان را بزنید؛ باید بلافاصله قطع کند.</li>
+        <li><b>تست بارگذاری:</b> ابتدا یک لامپ در هر مدار، سپس وسایل پرمصرف را تست کنید.</li>
+      </ol>
+    </div>
+    <div class="sec">
+      <div class="sec-h"><span class="tag">۹.۲</span><h3>اشتباهات رایج و عیب‌یابی</h3></div>
+      <ul>
+        <li><b>اتصال فاز-نول در قوطی:</b> فیوز بلافاصله می‌پرد؛ با مولتی‌متر حلقه‌ها را ردیابی کنید.</li>
+        <li><b>نبود نول در پریز:</b> فازمتر در هر دو سوراخ پریز روشن می‌شود؛ معمولاً نول قطع شده است.</li>
+        <li><b>برق‌گرفتگی بدنه یخچال:</b> سیم ارت وصل نیست یا چاه ارت قطع شده؛ فوراً دستگاه را از برق بکشید و عیب را پیدا کنید.</li>
+        <li><b>روشن و خاموش‌شدن چراغ با گذشت زمان:</b> اتصال شل در ترمینال یا جعبه تقسیم.</li>
+      </ul>
+    </div>`
+},
+{
+  title:"نکات تکمیلی برای صفر تا صد شدن",
+  desc:"روشنایی، جریان ضعیف، هوشمندسازی و مقررات",
+  html:`
+    <div class="sec">
+      <div class="sec-h"><span class="tag">۱۰.۱</span><h3>روشنایی و طراحی داخلی</h3></div>
+      ${IMG('نورپردازی مخفی','عکس نوار LED مخفی در سقف کاذب با ترانس ۱۲ ولت')}
+      <ul>
+        <li>سیم‌کشی لوستر سقف پذیرایی را با دو یا سه مدار مستقل از کلید دوبل انجام دهید تا امکان تنظیم نور فراهم شود.</li>
+        <li>برای نورپردازی مخفی (LED نواری) ترانس ۱۲ ولت در نظر بگیرید و آن را در جایی قابل دسترس (پشت کمد یا داخل کابینت) قرار دهید.</li>
+        <li>ارتفاع نصب چراغ‌های دیواری را دقیقاً روی نقشه مشخص کنید تا در مرحله گچ‌کاری سیم‌ها پنهان نشوند.</li>
+      </ul>
+    </div>
+    <div class="sec">
+      <div class="sec-h"><span class="tag">۱۰.۲</span><h3>سیستم‌های جریان ضعیف</h3></div>
+      <ul>
+        <li><b>تلفن و شبکه:</b> لوله مستقل، کابل شبکه CAT6، فاصله حداقل ۲۰ سانتی‌متر از مسیر برق.</li>
+        <li><b>آنتن و ماهواره:</b> کابل کواکسیال RG6 با پریز خروجی مخصوص.</li>
+        <li><b>درب بازکن (آیفون تصویری):</b> کابل ۴ یا ۶ رشته طبق نقشه.</li>
+        <li><b>اعلام حریق:</b> سیم ۱.۵ میلی‌متر مربع مخصوص دتکتور دود و شستی.</li>
+      </ul>
+    </div>
+    <div class="sec">
+      <div class="sec-h"><span class="tag">۱۰.۳</span><h3>هوشمندسازی (پیش‌بینی برای آینده)</h3></div>
+      <ul>
+        <li>داخل تمام قوطی‌های کلید، سیم نول بیاورید؛ کلیدهای هوشمند لمسی به آن نیاز دارند.</li>
+        <li>یک لوله اضافه خالی از تابلو تا پشت تلویزیون و یک لوله از سقف تا محل پرده برقی بکشید.</li>
+        <li>عمق قوطی‌ها را ۵۰ میلی‌متر در نظر بگیرید تا فضای کافی برای ماژول‌های هوشمند وجود داشته باشد.</li>
+      </ul>
+    </div>
+    <div class="sec">
+      <div class="sec-h"><span class="tag">۱۰.۴</span><h3>مقررات و استانداردها</h3></div>
+      <ul>
+        <li>فاصله پریز تا شیر گاز حداقل ۶۰ سانتی‌متر و تا لبه گاز اجاق حداقل ۳۰ سانتی‌متر.</li>
+        <li>در حمام، پریز باید حداقل ۶۰ سانتی‌متر از لبه وان یا دوش فاصله داشته باشد و حتماً پشت RCD 30mA باشد.</li>
+        <li>در سرویس بهداشتی می‌توان پریز با درپوش و RCD نصب کرد.</li>
+      </ul>
+    </div>`
+},
+{
+  title:"جمع‌بندی فرآیند اجرا از صفر تا صد",
+  desc:"چک‌لیست نهایی ۹ مرحله‌ای اجرای کامل پروژه",
+  html:`
+    <div class="sec">
+      <div class="sec-h"><span class="tag">۱۱</span><h3>چک‌لیست کامل اجرا</h3></div>
+      ${IMG('پروژه تمام‌شده','عکس یک واحد مسکونی با کلید و پریزهای نصب‌شده نهایی')}
+      <ol>
+        <li>مطالعه نقشه‌ها و تعیین محل دقیق کلید، پریز، جعبه تقسیم و تابلو.</li>
+        <li>شیارزنی و نصب قوطی‌ها با رعایت تراز و ارتفاع.</li>
+        <li>لوله‌گذاری و فنرکشی مسیرها.</li>
+        <li>پایان گچ‌کاری و سفیدکاری ساختمان (لوله‌ها در این مرحله داخل دیوارند).</li>
+        <li>سیم‌کشی نهایی با رنگ‌بندی استاندارد و سیم اضافه در قوطی‌ها.</li>
+        <li>نصب تابلو برق و فیوزها و اتصال به کنتور (توسط افراد مجاز و هماهنگ با اداره برق).</li>
+        <li>مونتاژ کلید و پریزها، نصب سرپیچ‌ها و لامپ‌های آزمایشی.</li>
+        <li>تست‌های ایمنی و اندازه‌گیری‌ها.</li>
+        <li>تحویل موقت، رفع نقص‌ها و آموزش استفاده از RCD و فیوزها به کارفرما.</li>
+      </ol>
+      <div class="warn-box"><div class="ic">⚠</div><p>سهل‌انگاری در برق‌کشی می‌تواند به خسارت جانی و مالی جبران‌ناپذیر منجر شود. همیشه با مهندس برق تأییدصلاحیت‌دار مشورت کنید.</p></div>
+    </div>`
+}
+];
+
+/* ===================== منطق برنامه ===================== */
+let completed = new Set();
+let currentChapter = -1;
+
+function renderPanel(){
+  const list = document.getElementById('panelList');
+  list.innerHTML = chapters.map((c,i)=>{
+    const done = completed.has(i);
+    return `
+    <div class="breaker-row ${done?'done':''}" data-i="${i}">
+      <div class="b-num">${String(i+1).padStart(2,'0')}</div>
+      <div class="switch"><div class="knob"></div></div>
+      <div class="b-body">
+        <div class="b-title">${c.title}</div>
+        <div class="b-desc">${c.desc}</div>
+      </div>
+      <div class="b-arrow">‹</div>
+    </div>`;
+  }).join('');
+  list.querySelectorAll('.breaker-row').forEach(row=>{
+    row.addEventListener('click', ()=> openChapter(parseInt(row.dataset.i)));
+  });
+  updateProgress();
+}
+
+function updateProgress(){
+  const pct = Math.round((completed.size / chapters.length) * 100);
+  document.getElementById('progressPct').textContent = pct.toLocaleString('fa-IR') + '٪';
+}
+
+function openChapter(i){
+  currentChapter = i;
+  const c = chapters[i];
+  document.getElementById('chSmall').textContent = 'فصل ' + (i+1).toLocaleString('fa-IR');
+  document.getElementById('chTitle').textContent = c.title;
+  document.getElementById('chScroll').innerHTML = c.html;
+  document.getElementById('chScroll').scrollTop = 0;
+  document.getElementById('prevBtn').disabled = (i===0);
+  document.getElementById('nextBtn').textContent = (i===chapters.length-1) ? 'اتمام دوره ✓' : 'فصل بعد';
+  document.getElementById('chapterView').classList.add('open');
+  completed.add(i);
+  renderPanel();
+}
+
+document.getElementById('backBtn').addEventListener('click', ()=>{
+  document.getElementById('chapterView').classList.remove('open');
+});
+document.getElementById('prevBtn').addEventListener('click', ()=>{
+  if(currentChapter>0) openChapter(currentChapter-1);
+});
+document.getElementById('nextBtn').addEventListener('click', ()=>{
+  if(currentChapter<chapters.length-1) openChapter(currentChapter+1);
+  else document.getElementById('chapterView').classList.remove('open');
+});
+
+renderPanel();
+</script>
+</body>
+</html>
